@@ -1,0 +1,137 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FinGate × Kipps.AI Enterprise SEBI WhatsApp Risk API",
+    "version": "2.4.0",
+    "description": "Deterministic SEBI Circular SEBI/HO/MIRSD/MIRSD-PoD/P/CIR/2025/0000013 pre-trade risk, WhatsApp auto-resolution, 3-of-5 Shamir Risk Officer escalation, and SHA-256 Merkle audit APIs."
+  },
+  "servers": [
+    { "url": "https://fingate-kipps.vercel.app", "description": "Production Edge Deployment" }
+  ],
+  "paths": {
+    "/api/lookup-incident": {
+      "post": {
+        "operationId": "lookup_algo_incident",
+        "summary": "Step 1: Fetch live Algo-ID telemetry, Static IP, 10-OPS GCRA state, and exposure",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "algo_id": { "type": "string", "example": "ALG-NIFTY-01" },
+                  "phone": { "type": "string", "example": "+919876543210" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Live Algo-ID snapshot and WAL Merkle root" } }
+      }
+    },
+    "/api/evaluate-policy": {
+      "post": {
+        "operationId": "evaluate_sebi_policy",
+        "summary": "Step 2: Run 6 deterministic SEBI 2025/0000013 compliance checks",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "algo_id": { "type": "string", "example": "ALG-BANKN-02" },
+                  "requested_action": { "type": "string", "example": "DISARM_KILL_SWITCH" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "AUTO_RESOLVABLE_IN_WHATSAPP or HUMAN_ESCALATION_REQUIRED" } }
+      }
+    },
+    "/api/execute-action": {
+      "post": {
+        "operationId": "execute_fingate_action",
+        "summary": "Step 3: Execute approved deterministic auto-resolution with SHA-256 receipt",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "algo_id": { "type": "string", "example": "ALG-NIFTY-01" },
+                  "action": {
+                    "type": "string",
+                    "enum": ["CALCULATE_FREEZE_SPLIT", "RESET_OPS_WINDOW", "TRIP_ALGO_KILL_SWITCH", "EXPORT_SEBI_AUDIT_PACK"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Executed action receipt and SHA-256 hash" } }
+      }
+    },
+    "/api/escalate-desk": {
+      "post": {
+        "operationId": "escalate_to_risk_desk",
+        "summary": "Step 4: Log P0/P1 handoff packet for Kipps Live Agent / Risk Officer Inbox",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "algo_id": { "type": "string", "example": "ALG-BANKN-02" },
+                  "priority": { "type": "string", "enum": ["P0_CRITICAL", "P1_URGENT", "P2_STANDARD"] },
+                  "reason": { "type": "string" },
+                  "context_summary": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Escalation ticket and Kipps Inbox handoff metadata" } }
+      }
+    },
+    "/api/approve-escalation": {
+      "post": {
+        "operationId": "approve_risk_quorum",
+        "summary": "Step 5: Sign 3-of-5 Shamir Risk Officer approval and re-arm Kill Switch",
+        "responses": { "200": { "description": "Updated quorum state and SHA-256 disarm digest" } }
+      }
+    },
+    "/api/trigger-campaign": {
+      "post": {
+        "operationId": "trigger_kipps_campaign",
+        "summary": "Trigger proactive NSE pre-open logout or MWPL ban-list WhatsApp campaign",
+        "responses": { "200": { "description": "Campaign dispatch receipt" } }
+      }
+    },
+    "/api/policy-simulate": {
+      "post": {
+        "operationId": "simulate_sebi_order",
+        "summary": "Evaluate arbitrary custom order parameters against all 6 deterministic SEBI checks",
+        "responses": { "200": { "description": "Full 6-check matrix verdict" } }
+      }
+    },
+    "/api/audit-verify": {
+      "get": {
+        "operationId": "verify_wal_merkle_chain",
+        "summary": "Walk the SHA-256 WAL hash chain and recompute live Merkle root",
+        "responses": { "200": { "description": "Cryptographic verification report" } }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "get_system_health",
+        "summary": "Enterprise platform health, latency telemetry, and WAL integrity",
+        "responses": { "200": { "description": "System health report" } }
+      }
+    }
+  }
+}

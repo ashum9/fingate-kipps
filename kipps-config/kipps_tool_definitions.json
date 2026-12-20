@@ -1,0 +1,49 @@
+{
+  "agent_type": "Kipps WhatsApp (Chat) Agent",
+  "track": "Track 2 — Support (Resolution + Escalation)",
+  "sebi_circular": "SEBI/HO/MIRSD/MIRSD-PoD/P/CIR/2025/0000013",
+  "functions": [
+    {
+      "name": "lookup_algo_incident",
+      "method": "POST",
+      "url": "https://fingate-kipps.vercel.app/api/lookup-incident",
+      "description": "Always call FIRST. Retrieves live SEBI telemetry for an Indian algo trader by Algo-ID or WhatsApp phone number.",
+      "parameters": {
+        "algo_id": "Optional Algo-ID such as ALG-NIFTY-01, ALG-BANKN-02, ALG-PROP-09, ALG-FINN-04",
+        "phone": "Optional WhatsApp phone number"
+      }
+    },
+    {
+      "name": "evaluate_sebi_policy",
+      "method": "POST",
+      "url": "https://fingate-kipps.vercel.app/api/evaluate-policy",
+      "description": "Always call SECOND. Runs the 6 deterministic SEBI pre-trade checks and decides AUTO_RESOLVABLE_IN_WHATSAPP vs HUMAN_ESCALATION_REQUIRED.",
+      "parameters": {
+        "algo_id": "Algo-ID from Step 1",
+        "requested_action": "One of FIX_REJECT, DISARM_KILL_SWITCH, WHITELIST_IP, TRIP_KILL_SWITCH, DIAGNOSE"
+      }
+    },
+    {
+      "name": "execute_fingate_action",
+      "method": "POST",
+      "url": "https://fingate-kipps.vercel.app/api/execute-action",
+      "description": "Call THIRD only when evaluate_sebi_policy permits it. Executes CALCULATE_FREEZE_SPLIT, RESET_OPS_WINDOW, TRIP_ALGO_KILL_SWITCH, or EXPORT_SEBI_AUDIT_PACK.",
+      "parameters": {
+        "algo_id": "Algo-ID from Step 1",
+        "action": "CALCULATE_FREEZE_SPLIT | RESET_OPS_WINDOW | TRIP_ALGO_KILL_SWITCH | EXPORT_SEBI_AUDIT_PACK"
+      }
+    },
+    {
+      "name": "escalate_to_risk_desk",
+      "method": "POST",
+      "url": "https://fingate-kipps.vercel.app/api/escalate-desk",
+      "description": "Call when evaluate_sebi_policy returns HUMAN_ESCALATION_REQUIRED. Logs a P0/P1 ticket and prepares zero-repetition Kipps Live Agent Inbox handoff.",
+      "parameters": {
+        "algo_id": "Algo-ID from Step 1",
+        "priority": "P0_CRITICAL or P1_URGENT",
+        "reason": "Exact SEBI breach reason",
+        "context_summary": "Verified facts so trader never repeats details to the human Risk Officer"
+      }
+    }
+  ]
+}

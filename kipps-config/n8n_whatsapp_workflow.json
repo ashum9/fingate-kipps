@@ -1,0 +1,41 @@
+{
+  "name": "FinGate x Kipps.AI — SEBI Pre-Open Campaign & P0 Escalation Orchestrator",
+  "nodes": [
+    {
+      "id": "cron-preopen",
+      "name": "NSE 08:55 IST Pre-Open Cron",
+      "type": "n8n-nodes-base.cron",
+      "parameters": { "triggerTimes": [{ "hour": 8, "minute": 55, "timezone": "Asia/Kolkata" }] }
+    },
+    {
+      "id": "http-campaign",
+      "name": "Trigger FinGate Kipps Campaign",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "https://fingate-kipps.vercel.app/api/trigger-campaign",
+        "jsonParameters": true,
+        "bodyParametersJson": "{\"template_id\":\"PRE_OPEN_LOGOUT\",\"segment\":\"NSE_ALGO_TRADER\"}"
+      }
+    },
+    {
+      "id": "webhook-escalation",
+      "name": "Kipps P0 Escalation Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": { "path": "fingate-p0-escalation", "httpMethod": "POST" }
+    },
+    {
+      "id": "http-audit-verify",
+      "name": "Verify SHA-256 WAL Merkle Root",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "GET",
+        "url": "https://fingate-kipps.vercel.app/api/audit-verify"
+      }
+    }
+  ],
+  "connections": {
+    "NSE 08:55 IST Pre-Open Cron": { "main": [[{ "node": "Trigger FinGate Kipps Campaign", "type": "main", "index": 0 }]] },
+    "Kipps P0 Escalation Webhook": { "main": [[{ "node": "Verify SHA-256 WAL Merkle Root", "type": "main", "index": 0 }]] }
+  }
+}
