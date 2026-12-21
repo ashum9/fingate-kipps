@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinGate Enterprise — SEBI Pre-Trade Risk &amp; Kipps WhatsApp Desk</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== TRANSLUCENT ENTERPRISE SIDEBAR ==================== -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-lockup">
+          <img src="/logo.png" alt="FinGate Emblem" class="brand-icon" />
+          <div>
+            <span class="brand-name">FinGate</span>
+            <span class="brand-sub">Enterprise · Kipps.AI</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" id="sidebarNav" aria-label="Enterprise navigation">
+          <div class="nav-spring-bg" id="navSpringBg" aria-hidden="true"></div>
+
+          <div class="nav-group-label">Risk Operations</div>
+          <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+              Command Desk
+            </span>
+            <span class="nav-pill live">8 Algos</span>
+          </button>
+
+          <button class="nav-item" data-view="sandbox" onclick="switchView('sandbox')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              SEBI Policy Sandbox
+            </span>
+            <span class="nav-pill neutral">6 Rules</span>
+          </button>
+
+          <button class="nav-item" data-view="escalations" onclick="switchView('escalations')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+              Quorum Escalations
+            </span>
+            <span id="escCountBadge" class="nav-pill alert">1</span>
+          </button>
+
+          <div class="nav-group-label">Kipps.AI WhatsApp</div>
+          <button class="nav-item" data-view="whatsapp" onclick="switchView('whatsapp')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              WhatsApp Agent Sim
+            </span>
+            <span class="nav-pill live">Live</span>
+          </button>
+
+          <button class="nav-item" data-view="campaigns" onclick="switchView('campaigns')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              Kipps Campaigns
+            </span>
+            <span class="nav-pill neutral">3</span>
+          </button>
+
+          <div class="nav-group-label">Compliance &amp; API</div>
+          <button class="nav-item" data-view="audit" onclick="switchView('audit')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+              Merkle WAL &amp; Audit
+            </span>
+          </button>
+
+          <button class="nav-item" data-view="integrations" onclick="switchView('integrations')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              API &amp; Kipps Spec
+            </span>
+            <span class="nav-pill neutral">9 APIs</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div style="color:var(--ink);font-weight:560;">SEBI 2025/0000013</div>
+        <div>v2.4 · 12-Stage Singularity</div>
+        <a class="sidebar-link" href="https://github.com/ashum9/fingate-kipps" target="_blank" rel="noreferrer">
+          Source &amp; OpenAPI
+          <svg class="ico" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN ENTERPRISE VIEWPORT ==================== -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="viewHeading" class="page-title">Command Desk</h1>
+          <span class="subtle-meta">NSE / BSE F&amp;O · SEBI 2025/0000013</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="segmented" id="algoSegmented" role="tablist" aria-label="Primary Algo-IDs">
+            <div class="segmented-thumb" id="segThumb" aria-hidden="true"></div>
+            <button class="seg-btn active" data-algo="ALG-NIFTY-01" onclick="selectAlgo('ALG-NIFTY-01')">ALG-NIFTY-01</button>
+            <button class="seg-btn" data-algo="ALG-BANKN-02" onclick="selectAlgo('ALG-BANKN-02')">ALG-BANKN-02</button>
+            <button class="seg-btn" data-algo="ALG-PROP-09" onclick="selectAlgo('ALG-PROP-09')">ALG-PROP-09</button>
+          </div>
+          <div class="status-chip">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>Synced <span id="syncClock" class="mono">Now</span></span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="mobile-nav">
+          <button class="btn sm" onclick="switchView('dashboard')">Desk</button>
+          <button class="btn sm" onclick="switchView('whatsapp')">WhatsApp</button>
+          <button class="btn sm" onclick="switchView('sandbox')">Sandbox</button>
+          <button class="btn sm" onclick="switchView('escalations')">Quorum</button>
+          <button class="btn sm" onclick="switchView('campaigns')">Campaigns</button>
+          <button class="btn sm" onclick="switchView('audit')">Audit</button>
+          <button class="btn sm" onclick="switchView('integrations')">APIs</button>
+        </div>
+
+        <!-- ==================== VIEW 1: COMMAND DESK ==================== -->
+        <section id="view-dashboard" class="view-panel active">
+          <div class="control-strip">
+            <div class="strip-meta">
+              <div class="strip-title" id="stripSummaryTitle">ALG-NIFTY-01 · Rohan Mehta — Auto-Resolvable in WhatsApp</div>
+              <div class="strip-sub" id="stripSummarySub">Monitoring 8 active Algo-IDs across NSE &amp; BSE F&amp;O with deterministic SEBI policy gating.</div>
+            </div>
+            <div class="strip-actions">
+              <button class="btn primary" onclick="switchView('whatsapp'); runWhatsAppDemo('auto')">
+                <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                Run Auto-Resolve
+              </button>
+              <button class="btn danger" onclick="switchView('whatsapp'); runWhatsAppDemo('p0')">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                Simulate P0 Escalation
+              </button>
+              <button class="btn" onclick="switchView('sandbox')">Open Policy Sandbox</button>
+            </div>
+          </div>
+
+          <!-- 4 Enterprise KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-label-wrap">
+                  <span class="kpi-glyph green"><svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+                  Gate Latency
+                </div>
+                <span class="delta-pill green">0 B Heap</span>
+              </div>
+              <div class="kpi-bottom">
+                <div>
+                  <div class="kpi-val">42 ns</div>
+                  <div class="kpi-sub">p50 Singularity · p90 84 ns</div>
+                </div>
+                <svg width="86" height="34" viewBox="0 0 90 36" aria-hidden="true">
+                  <path d="M3,28 C16,26 22,10 35,12 C46,14 54,26 65,18 C74,12 80,8 87,14" fill="none" stroke="#30d158" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-label-wrap">
+                  <span class="kpi-glyph red"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+                  Active Algo Exposure
+                </div>
+                <span id="kpiExposureDelta" class="delta-pill red">50% Utilized</span>
+              </div>
+              <div class="kpi-bottom">
+                <div>
+                  <div id="kpiExposureVal" class="kpi-val">₹12.40L</div>
+                  <div id="kpiExposureSub" class="kpi-sub">Cap ₹25.00L · ALG-NIFTY-01</div>
+                </div>
+                <svg width="86" height="34" viewBox="0 0 90 36" aria-hidden="true">
+                  <path d="M3,26 C14,18 24,8 37,14 C50,20 58,28 72,24 C80,22 83,24 87,23" fill="none" stroke="#ff453a" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-label-wrap">
+                  <span class="kpi-glyph amber"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span>
+                  SEBI 10-OPS Window
+                </div>
+                <span class="delta-pill amber">GCRA 100ms</span>
+              </div>
+              <div class="kpi-bottom">
+                <div>
+                  <div id="kpiOpsVal" class="kpi-val">11 / 10</div>
+                  <div id="kpiOpsSub" class="kpi-sub">11th order blocked</div>
+                </div>
+                <svg width="86" height="34" viewBox="0 0 90 36" aria-hidden="true">
+                  <path d="M3,24 C13,11 23,11 34,19 C45,27 56,28 69,15 C77,8 82,13 87,18" fill="none" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-label-wrap">
+                  <span class="kpi-glyph indigo"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                  WAL Merkle Chain
+                </div>
+                <span id="kpiWalStatus" class="delta-pill green">Verified</span>
+              </div>
+              <div class="kpi-bottom">
+                <div>
+                  <div id="kpiDeskTotal" class="kpi-val">₹2.29 Cr</div>
+                  <div id="kpiMerkleShort" class="kpi-sub mono">Root 0x… · 8 desks</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center 2:1 Split: Interactive Exposure Chart + SEBI Policy Profile -->
+          <div class="mid-split">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-head-title">
+                  <span class="badge-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg></span>
+                  <div>
+                    <div style="font-size:0.73rem;color:var(--muted);font-weight:500;">Intraday Risk Exposure (Scrub to Inspect)</div>
+                    <div id="chartHeadline" style="font-family:var(--font-display);font-size:1.26rem;font-weight:650;letter-spacing:-0.025em;" class="mono">₹12,40,000.00</div>
+                  </div>
+                </div>
+                <div style="text-align:right;font-size:0.76rem;">
+                  <div style="color:var(--ink);font-weight:560;" id="chartSymbol">NSE_FO · NIFTY26DEC24500CE</div>
+                  <div style="color:var(--green);font-size:0.71rem;" id="chartStatusNote">Deterministic Shield Armed</div>
+                </div>
+              </div>
+
+              <div class="chart-wrap" id="exposureChartWrap">
+                <svg id="exposureSvg" viewBox="0 0 640 220" width="100%" role="img" aria-label="Intraday exposure curve">
+                  <defs>
+                    <linearGradient id="splineArea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.22"/>
+                      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.0"/>
+                    </linearGradient>
+                  </defs>
+                  <g stroke="rgba(255,255,255,0.055)" stroke-width="1">
+                    <line x1="48" y1="34" x2="624" y2="34"/><line x1="48" y1="82" x2="624" y2="82"/>
+                    <line x1="48" y1="130" x2="624" y2="130"/><line x1="48" y1="178" x2="624" y2="178"/>
+                  </g>
+                  <g fill="#787d8c" font-size="10.5" font-family="var(--mono)">
+                    <text id="yAxis3" x="40" y="38" text-anchor="end">₹20L</text>
+                    <text id="yAxis2" x="40" y="86" text-anchor="end">₹13L</text>
+                    <text id="yAxis1" x="40" y="134" text-anchor="end">₹7L</text>
+                    <text id="yAxis0" x="40" y="182" text-anchor="end">₹2L</text>
+                  </g>
+                  <path id="splineFillPath" d="M48,160 C95,158 112,116 160,116 L242,116 C272,116 282,152 328,152 L362,152 C394,152 402,108 436,108 L468,108 C490,108 502,62 522,62 C542,62 554,120 574,120 C594,120 606,86 624,86 L624,194 L48,194 Z" fill="url(#splineArea)"/>
+                  <path id="splineLinePath" d="M48,160 C95,158 112,116 160,116 L242,116 C272,116 282,152 328,152 L362,152 C394,152 402,108 436,108 L468,108 C490,108 502,62 522,62 C542,62 554,120 574,120 C594,120 606,86 624,86" fill="none" stroke="#c7d2fe" stroke-width="2.1" stroke-linecap="round"/>
+                  <g id="chartMarker">
+                    <line id="markerLine" x1="522" y1="62" x2="522" y2="190" stroke="rgba(255,255,255,0.22)" stroke-dasharray="3 3"/>
+                    <rect id="markerBg" x="466" y="32" width="112" height="22" rx="11" fill="rgba(28, 30, 42, 0.92)" stroke="rgba(255, 255, 255, 0.2)"/>
+                    <text id="splinePeakText" x="522" y="46.5" text-anchor="middle" fill="#f5f5f7" font-size="10" font-weight="600" font-family="var(--mono)">Peak ₹12.40L</text>
+                    <circle id="markerDot" cx="522" cy="62" r="4.8" fill="#f5f5f7" stroke="#6366f1" stroke-width="2.4"/>
+                  </g>
+                  <g fill="#787d8c" font-size="10" font-family="var(--mono)">
+                    <text x="64" y="211">09:15</text><text x="172" y="211">10:30</text><text x="284" y="211">11:45</text>
+                    <text x="396" y="211">13:00</text><text x="504" y="211">14:15</text><text x="596" y="211">15:30</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <div class="card-head" style="margin-bottom:0.6rem;">
+                  <div class="card-head-title">
+                    <span class="badge-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                    SEBI Policy Profile
+                  </div>
+                  <span id="infoStateTag" class="tag-chip ok">ARMED</span>
+                </div>
+                <div class="info-row"><span class="info-k">Algo-ID &amp; Desk</span><span id="infoAlgo" class="info-v">ALG-NIFTY-01</span></div>
+                <div class="info-row"><span class="info-k">Trader</span><span id="infoTrader" class="info-v">Rohan Mehta</span></div>
+                <div class="info-row"><span class="info-k">Bound Static IP</span><span id="infoBoundIp" class="info-v">103.21.124.88</span></div>
+                <div class="info-row"><span class="info-k">Request IP</span><span id="infoReqIp" class="info-v">103.21.124.88</span></div>
+                <div class="info-row"><span class="info-k">NSE Freeze Cap</span><span id="infoFreeze" class="info-v">1,800 qty</span></div>
+                <div class="info-row"><span class="info-k">Policy Verdict</span><span id="infoVerdict" class="tag-chip ok">AUTO-RESOLVE</span></div>
+              </div>
+              <div id="infoRejectNote" class="reject-note">SEBI: 10 OPS Rate Limit Breached</div>
+            </div>
+          </div>
+
+          <!-- Bottom 1:2 Split: Rubber-Band Exposure Scrubber + Execution Ledger -->
+          <div class="bottom-split">
+            <div class="card">
+              <div class="card-head" style="margin-bottom:0.2rem;">
+                <div class="card-head-title">
+                  <span class="badge-icon"><svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg></span>
+                  Exposure Limit
+                </div>
+                <span class="tag-chip indigo">SEBI Cap</span>
+              </div>
+              <div class="ruler-hint">Drag ruler to stress-test cap — springs back on release</div>
+              <div class="ruler-wrap" id="rulerWrap">
+                <div id="rulerPointer" class="ruler-pointer" style="left:50%;">
+                  <span id="rulerPill" class="pointer-pill">50% (₹12.40L)</span>
+                  <span class="pointer-dot"></span>
+                </div>
+                <div class="ruler-ticks" id="rulerTicks"></div>
+                <div class="ruler-labels"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+              </div>
+              <div class="info-row"><span class="info-k">Gross Credit Cap</span><span id="limitCap" class="info-v">₹25.00L</span></div>
+              <div class="info-row"><span class="info-k">Active Exposure</span><span id="limitUsed" class="info-v">₹12.40L</span></div>
+              <div class="info-row"><span class="info-k">Quorum Policy</span><span class="info-v">1-of-5 Trip · 3-of-5 Disarm</span></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head" style="margin-bottom:0.6rem;">
+                <div class="card-head-title">
+                  <span class="badge-icon"><svg class="ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>
+                  Execution &amp; Escalation Ledger
+                </div>
+                <button class="btn sm" onclick="refreshState()">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Receipt / Ticket</th><th>Algo-ID</th><th>Event</th><th>SHA-256</th><th>Status</th></tr>
+                  </thead>
+                  <tbody id="historyTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full 8-Algo Multi-Desk Fleet Matrix -->
+          <div class="card">
+            <div class="card-head" style="margin-bottom:0.65rem;">
+              <div class="card-head-title">
+                <span class="badge-icon"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+                Multi-Desk Algo Fleet Monitor (Click Any Row to Inspect)
+              </div>
+              <span class="subtle-meta">8 Registered SEBI Algo-IDs · Live Telemetry</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Algo-ID</th><th>Desk &amp; Trader</th><th>Instrument</th><th>OPS</th><th>Exposure / Cap</th><th>Static IP</th><th>Kill Switch</th><th>Routing</th>
+                  </tr>
+                </thead>
+                <tbody id="fleetTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: SEBI POLICY SANDBOX ==================== -->
+        <section id="view-sandbox" class="view-panel">
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-head-title">
+                  <span class="badge-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span>
+                  SEBI 2025/0000013 Order Simulator
+                </div>
+                <span class="tag-chip indigo">POST /api/policy-simulate</span>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="simSymbol">NSE / BSE F&amp;O Symbol</label>
+                  <select id="simSymbol" class="select">
+                    <option value="NIFTY26DEC24500CE">NIFTY26DEC24500CE (Cap 1,800)</option>
+                    <option value="BANKNIFTY26DEC52000PE">BANKNIFTY26DEC52000PE (Cap 900)</option>
+                    <option value="FINNIFTY26DEC23800CE">FINNIFTY26DEC23800CE (Cap 1,800)</option>
+                    <option value="SENSEX26DEC81000PE">SENSEX26DEC81000PE (Cap 1,000)</option>
+                    <option value="RBLBANK26DECFUT">RBLBANK26DECFUT (MWPL BANNED)</option>
+                    <option value="HINDCOPPER26DECFUT">HINDCOPPER26DECFUT (MWPL BANNED)</option>
+                    <option value="RELIANCE26DECFUT">RELIANCE26DECFUT (Cap 12,500)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="simQty">Order Quantity</label>
+                  <input id="simQty" type="number" class="input" value="2400" min="1" />
+                </div>
+                <div class="field">
+                  <label for="simOps">Orders / Second (Limit 10)</label>
+                  <input id="simOps" type="number" class="input" value="11" min="0" max="50" />
+                </div>
+                <div class="field">
+                  <label for="simLpp">LPP Price Deviation (%)</label>
+                  <input id="simLpp" type="number" step="0.1" class="input" value="0.4" />
+                </div>
+                <div class="field">
+                  <label for="simBoundIp">Bound Static IP</label>
+                  <input id="simBoundIp" type="text" class="input" value="103.21.124.88" />
+                </div>
+                <div class="field">
+                  <label for="simReqIp">Incoming Request IP</label>
+                  <input id="simReqIp" type="text" class="input" value="103.21.124.88" />
+                </div>
+                <div class="field">
+                  <label for="simExposure">Gross Exposure (₹ Lakhs)</label>
+                  <input id="simExposure" type="number" step="0.5" class="input" value="18.0" />
+                </div>
+                <div class="field">
+                  <label for="simCap">Gross Credit Cap (₹ Lakhs)</label>
+                  <input id="simCap" type="number" step="0.5" class="input" value="25.0" />
+                </div>
+              </div>
+
+              <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:1rem;">
+                <button class="btn primary" onclick="runPolicySandbox()">Evaluate 6 SEBI Checks</button>
+                <button class="btn danger" onclick="loadSandboxPreset('rogue')">Preset: Rogue IP + Breach</button>
+                <button class="btn" onclick="loadSandboxPreset('mwpl')">Preset: MWPL Ban</button>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;gap:0.75rem;">
+              <div class="card-head" style="margin-bottom:0;">
+                <div class="card-head-title">Deterministic Rule Matrix Verdict</div>
+                <span id="sandboxVerdictPill" class="tag-chip indigo">Ready</span>
+              </div>
+              <div id="sandboxChecksList" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+              <div id="sandboxSummaryBox" class="reject-note">Adjust any order parameter on the left and click "Evaluate 6 SEBI Checks" to test the deterministic firewall live.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: QUORUM ESCALATIONS ==================== -->
+        <section id="view-escalations" class="view-panel">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-title">
+                <span class="badge-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span>
+                Kipps Live Agent Inbox &amp; 3-of-5 Shamir Risk Officer Quorum
+              </div>
+              <button class="btn danger sm" onclick="triggerManualEscalation()">Simulate P0 Ticket</button>
+            </div>
+            <div style="font-size:0.77rem;color:var(--muted);margin-bottom:0.9rem;">
+              Click individual Risk Officer pills below to record Shamir key shares (<span class="mono">1/3 → 2/3 → 3/3</span>) or complete instant 3-of-5 quorum sign-off.
+            </div>
+            <div id="escalationCards" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: WHATSAPP AGENT SIMULATOR ==================== -->
+        <section id="view-whatsapp" class="view-panel">
+          <div class="wa-shell">
+            <div class="wa-phone">
+              <div class="wa-header">
+                <div style="display:flex;align-items:center;gap:0.65rem;">
+                  <img src="/logo.png" alt="FinGate" class="brand-icon" style="width:32px;height:32px;border-radius:50%;" />
+                  <div>
+                    <div style="font-weight:600;font-size:0.86rem;">FinGate Risk Concierge</div>
+                    <div style="font-size:0.7rem;color:var(--green);">Connected · 4 Live Kipps API Functions</div>
+                  </div>
+                </div>
+                <span class="tag-chip ok">Track 2</span>
+              </div>
+
+              <div id="waMessages" class="wa-messages">
+                <div class="msg bot"><strong>FinGate Risk Concierge</strong> · SEBI Circular 2025/0000013.
+Click any preset flow OR type your own WhatsApp message below (mention any Algo-ID like <code>ALG-NIFTY-01</code>, <code>ALG-BANKN-02</code>, <code>ALG-FINN-04</code>, or <code>ALG-PROP-09</code>).</div>
+              </div>
+
+              <div class="wa-prompts">
+                <button class="btn success sm" onclick="runWhatsAppDemo('auto')">1. Auto-Resolve NIFTY</button>
+                <button class="btn danger sm" onclick="runWhatsAppDemo('p0')">2. P0 Static IP + Disarm</button>
+                <button class="btn sm" onclick="runWhatsAppDemo('mwpl')">3. MWPL Ban</button>
+                <button class="btn danger sm" onclick="runWhatsAppDemo('trip')">4. Emergency Kill Trip</button>
+              </div>
+
+              <form class="wa-composer" onsubmit="handleCustomWhatsApp(event)">
+                <input id="waCustomInput" class="input" type="text" placeholder="Type a trader message (e.g. Check ALG-FINN-04 freeze qty)..." autocomplete="off" />
+                <button type="submit" class="btn primary sm">Send</button>
+              </form>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;gap:0.75rem;">
+              <div class="card-head" style="margin-bottom:0;">
+                <div class="card-head-title">
+                  <span class="badge-icon"><svg class="ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+                  Live Kipps API Call Trace
+                </div>
+                <span id="waLatencyPill" class="tag-chip indigo">Live HTTP POST</span>
+              </div>
+              <pre id="waTraceBox" class="trace-box">// Run any preset or custom WhatsApp message to inspect live JSON responses from:
+// 1. POST /api/lookup-incident
+// 2. POST /api/evaluate-policy
+// 3. POST /api/execute-action
+// 4. POST /api/escalate-desk</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: KIPPS CAMPAIGNS ==================== -->
+        <section id="view-campaigns" class="view-panel">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-title">
+                <span class="badge-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>
+                Kipps WhatsApp Campaign Studio (3 SEBI Workflows)
+              </div>
+              <span class="subtle-meta">8 Tagged Contacts · Segment: NSE_ALGO_TRADER</span>
+            </div>
+            <div id="campaignCardsGrid" class="campaign-grid"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-title">Latest Campaign Dispatch Receipt (SHA-256)</div>
+            </div>
+            <pre id="campaignTrace" class="trace-box" style="height:230px;">// Click "Dispatch Campaign" on any template above to call POST /api/trigger-campaign.</pre>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: MERKLE WAL & SEBI AUDIT ==================== -->
+        <section id="view-audit" class="view-panel">
+          <div class="control-strip">
+            <div class="strip-meta">
+              <div class="strip-title">Tamper-Evident SHA-256 Write-Ahead Log &amp; Merkle Tree</div>
+              <div class="strip-sub" id="auditRootBanner">Merkle Root: loading…</div>
+            </div>
+            <div class="strip-actions">
+              <button class="btn success" onclick="verifyWalNow()">Verify Hash Chain</button>
+              <button class="btn primary" onclick="generateAuditPack()">Generate Signed Pack</button>
+              <button class="btn" onclick="downloadAuditPack()">Download .JSON</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-head-title">Live Chained WAL Records</div>
+                <span id="walChainBadge" class="tag-chip ok">CHAIN VALID</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Seq</th><th>Algo-ID</th><th>Event</th><th>Entry SHA-256</th></tr></thead>
+                  <tbody id="walTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-head-title">Signed SEBI ComplianceEvidencePack</div>
+                <span class="tag-chip indigo">SHA-256 + HMAC</span>
+              </div>
+              <pre id="auditJsonBox" class="trace-box" style="height:370px;">// Click "Generate Signed Pack" to build a live SEBI Circular 2025/0000013 ComplianceEvidencePack.</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 7: ENTERPRISE API & KIPPS SPEC ==================== -->
+        <section id="view-integrations" class="view-panel">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-title">System Architecture — WhatsApp to Deterministic Silicon Firewall</div>
+              <span class="tag-chip ok">Zero LLM on Hot Path</span>
+            </div>
+            <div class="arch-flow">
+              <div class="arch-node">
+                <div class="arch-step">STAGE 01 · INGRESS</div>
+                <div class="arch-title">Kipps WhatsApp Agent</div>
+                <div class="arch-desc">Traders message on WhatsApp. Kipps extracts intent &amp; Algo-ID using Knowledge Base context.</div>
+              </div>
+              <div class="arch-node">
+                <div class="arch-step">STAGE 02 · POLICY GATE</div>
+                <div class="arch-title">6-Check SEBI Firewall</div>
+                <div class="arch-desc">Deterministic Static IP, 10-OPS GCRA, Freeze Qty, MWPL ban, Credit Cap, and LPP band evaluation.</div>
+              </div>
+              <div class="arch-node">
+                <div class="arch-step">STAGE 03 · ACTION / HANDOFF</div>
+                <div class="arch-title">Auto-Fix or 3/5 Quorum</div>
+                <div class="arch-desc">Safe fixes execute in-thread; P0 overrides escalate to Kipps Live Agent Inbox with zero repetition.</div>
+              </div>
+              <div class="arch-node">
+                <div class="arch-step">STAGE 04 · ATTESTATION</div>
+                <div class="arch-title">SHA-256 Merkle WAL</div>
+                <div class="arch-desc">Every decision &amp; approval is hash-chained and exportable as a SEBI ComplianceEvidencePack.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-title">Live Production Endpoints (9 Serverless APIs)</div>
+              <a class="btn sm" href="https://github.com/ashum9/fingate-kipps/tree/main/kipps-config" target="_blank" rel="noreferrer">OpenAPI 3.1 &amp; n8n Specs</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Method</th><th>Endpoint</th><th>Kipps Role</th><th>Live Probe</th></tr></thead>
+                <tbody id="apiSpecTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
