@@ -7,12 +7,13 @@ import {
   normalizeAlgoLookup,
   parseParams,
   sha256Hex,
+  updateContactCrmState,
 } from './_store.js';
 
 /**
  * Kipps API Function 4: `escalate_to_risk_desk`
- * Creates a P0/P1 compliance handoff ticket for Kipps Live Agent / Inbox with zero-repetition context
- * and 3-of-5 Shamir Risk Officer quorum tracking.
+ * Logs P0/P1 Kipps Live Agent Inbox handoff, transitions Contact CRM Stage -> `ESCALATED_P0_QUORUM`,
+ * marks Lead Status = `Hot`, and arms the T+120s Voice Fallback timer.
  */
 export default function handler(req, res) {
   if (handleCors(req, res)) return;
@@ -36,7 +37,20 @@ export default function handler(req, res) {
     algo_id: incident.algo_id,
     event_type: 'ESCALATION_CREATED',
     actor: 'Kipps::escalate_to_risk_desk',
-    summary: `Created ${priority} ticket ${ticketId} for Kipps Live Agent Inbox handoff`,
+    summary: `Created ${priority} ticket ${ticketId} for Kipps Live Agent Inbox handoff; contact stage -> ESCALATED_P0_QUORUM`,
+  });
+
+  const updatedContact = updateContactCrmState(incident.algo_id, {
+    stage: 'ESCALATED_P0_QUORUM',
+    addTags: ['P0_ESCALATED_INBOX', 'VOICE_FALLBACK_ARMED'],
+    leadStatus: 'Hot',
+    contactStatus: 'Contacted',
+    customFields: {
+      sebi_verdict: 'HUMAN_ESCALATION_REQUIRED',
+      escalation_ticket_id: ticketId,
+    },
+    trigger: 'P0_ESCALATION_HANDOFF',
+    actor: 'Kipps::escalate_to_risk_desk',
   });
 
   const ticket = {
@@ -52,6 +66,7 @@ export default function handler(req, res) {
     quorum_required: 3,
     quorum_signatures: [],
     sha256_handoff_digest: handoffDigest,
+    contact_stage: updatedContact?.stage,
     wal_seq: walEntry.seq,
     created_at: nowIso,
   };
@@ -63,6 +78,7 @@ export default function handler(req, res) {
     ok: true,
     step: '4_HUMAN_ESCALATION_HANDOFF',
     handoff_target: 'Kipps Live Agents / Risk Officer Inbox',
+    voice_fallback_armed_after_sec: 120,
     sla_target: priority === 'P0_CRITICAL' ? '< 2 minutes' : '< 10 minutes',
     wal_merkle_root: getMerkleRoot(),
     ...ticket,

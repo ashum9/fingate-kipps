@@ -7,11 +7,12 @@ import {
   handleCors,
   parseParams,
   sha256Hex,
+  updateContactCrmState,
 } from './_store.js';
 
 /**
  * 3-of-5 Shamir Risk Officer Quorum Signing & Escalation Resolution Endpoint.
- * Supports signing one officer share at a time (`officer_id`) OR full instant 3-of-5 quorum completion (`mode: "FULL_QUORUM"`).
+ * Automatically transitions the Kipps Contact stage -> `QUORUM_CLEARED` and logs an event follow-up.
  */
 export default function handler(req, res) {
   if (handleCors(req, res)) return;
@@ -28,9 +29,7 @@ export default function handler(req, res) {
     return res.status(200).json({ ok: false, error: 'No pending escalation ticket found' });
   }
 
-  if (!Array.isArray(ticket.quorum_signatures)) {
-    ticket.quorum_signatures = [];
-  }
+  if (!Array.isArray(ticket.quorum_signatures)) ticket.quorum_signatures = [];
   const required = ticket.quorum_required || 3;
 
   const addSignature = (officer) => {
@@ -79,7 +78,36 @@ export default function handler(req, res) {
       algo_id: ticket.algo_id,
       event_type: 'QUORUM_3_OF_5_APPROVED',
       actor: ticket.approved_by,
-      summary: `3-of-5 Shamir quorum reached for ${ticket.ticket_id}; Kill Switch re-armed and Static IP verified.`,
+      summary: `3-of-5 Shamir quorum reached for ${ticket.ticket_id}; Contact stage -> QUORUM_CLEARED`,
+    });
+
+    updateContactCrmState(ticket.algo_id, {
+      stage: 'QUORUM_CLEARED',
+      addTags: ['QUORUM_CLEARED', 'COMPLIANT_CLEARED'],
+      leadStatus: 'Cold',
+      contactStatus: 'Replied',
+      customFields: {
+        sebi_verdict: 'QUORUM_CLEARED',
+        last_sha256_receipt: disarmDigest.slice(0, 24),
+      },
+      trigger: 'QUORUM_3_OF_5_SIGNED',
+      actor: ticket.approved_by,
+    });
+
+    store.followup_logs.unshift({
+      run_id: `FU-CLR-${Date.now().toString().slice(-5)}`,
+      rule_id: 'FU-EVENT-AUDIT',
+      rule_name: 'Event Follow-Up: Post-Quorum Clearance & Audit Delivery',
+      algo_id: ticket.algo_id,
+      trader_name: ticket.trader_name,
+      phone: inc?.phone || '+919820114422',
+      trigger_type: 'EVENT_BASED',
+      channel: 'WhatsApp Clearance Notice',
+      status: 'DELIVERED',
+      recipients: 1,
+      summary: `Notified ${ticket.trader_name}: 3-of-5 quorum signed, Static IP verified, Kill Switch re-armed.`,
+      sha256_receipt: disarmDigest,
+      executed_at: nowIso,
     });
 
     store.actions.unshift({

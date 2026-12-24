@@ -1,4 +1,6 @@
 import {
+  AUTOMATED_FOLLOWUP_RULES,
+  CRM_STAGES,
   KIPPS_CAMPAIGN_TEMPLATES,
   RISK_OFFICER_ROSTER,
   SEBI_CIRCULAR,
@@ -12,6 +14,7 @@ export default function handler(req, res) {
   if (handleCors(req, res)) return;
   const store = getStore();
   const incidents = Object.values(store.incidents);
+  const contacts = Object.values(store.contacts);
   const walIntegrity = verifyWalIntegrity(store.wal);
 
   const totalExposureInr = incidents.reduce((sum, i) => sum + i.gross_exposure_inr, 0);
@@ -20,20 +23,28 @@ export default function handler(req, res) {
 
   return res.status(200).json({
     ok: true,
-    service: 'FinGate × Kipps.AI Enterprise SEBI WhatsApp Risk Platform',
-    version: '2.4.0',
+    service: 'FinGate × Kipps.AI Enterprise SEBI WhatsApp Risk & CRM Platform',
+    version: '2.5.0',
     sebi_circular: SEBI_CIRCULAR,
     desk_summary: {
       registered_algos: incidents.length,
+      crm_contacts: contacts.length,
       halted_algos: haltedCount,
       total_exposure_inr: totalExposureInr,
       total_credit_cap_inr: totalCreditCapInr,
       pending_escalations: store.escalations.filter((e) => !String(e.status).includes('APPROVED')).length,
+      followups_dispatched: store.followup_logs.length,
+      voice_fallback_calls: store.voice_calls.length,
     },
     wal_integrity: walIntegrity,
+    crm_stages: CRM_STAGES,
+    contacts,
     incidents,
     recent_actions: store.actions,
     escalations: store.escalations,
+    followup_rules: AUTOMATED_FOLLOWUP_RULES,
+    followup_logs: store.followup_logs,
+    voice_calls: store.voice_calls,
     wal_recent: store.wal.slice(-16).reverse(),
     risk_officers: RISK_OFFICER_ROSTER,
     campaign_templates: Object.values(KIPPS_CAMPAIGN_TEMPLATES),

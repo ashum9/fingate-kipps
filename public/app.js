@@ -70,6 +70,7 @@ function rubberband(overshoot, dimension, constant = 0.55) {
 
 let currentState = null;
 let activeAlgo = 'ALG-NIFTY-01';
+let activeStageFilter = 'ALL';
 let liveExposurePct = 50;
 let liveCapL = 25;
 let lastAuditPack = null;
@@ -193,9 +194,12 @@ chartWrap.addEventListener('pointerleave', () => updateChartMarker(522, 62, acti
 window.switchView = function switchView(name) {
   const titles = {
     dashboard: 'Command Desk',
+    contacts: 'Kipps Contacts CRM & Stages',
     sandbox: 'SEBI Policy Sandbox',
     escalations: 'Quorum Escalation Desk',
     whatsapp: 'WhatsApp Agent Simulator',
+    followups: 'Automated Follow-Ups',
+    voice: 'Voice Agent Fallback (Bonus)',
     campaigns: 'Kipps Campaigns',
     audit: 'Merkle WAL & Audit Ledger',
     integrations: 'API & Kipps Integration Spec',
@@ -217,6 +221,7 @@ window.selectAlgo = function selectAlgo(algoId) {
   positionSegThumb();
   renderActiveAlgo();
   renderFleetTable();
+  renderContactsCrm();
 };
 
 function renderActiveAlgo() {
@@ -322,9 +327,12 @@ function renderCampaignCards() {
 const API_SPECS = [
   { method: 'POST', path: '/api/lookup-incident', role: 'Kipps Step 1 · Incident Telemetry Lookup', body: { algo_id: 'ALG-NIFTY-01' } },
   { method: 'POST', path: '/api/evaluate-policy', role: 'Kipps Step 2 · 6-Check SEBI Policy Firewall', body: { algo_id: 'ALG-BANKN-02', requested_action: 'DISARM_KILL_SWITCH' } },
-  { method: 'POST', path: '/api/execute-action', role: 'Kipps Step 3 · Safe Auto-Fix & Audit Pack', body: { algo_id: 'ALG-NIFTY-01', action: 'CALCULATE_FREEZE_SPLIT' } },
+  { method: 'POST', path: '/api/execute-action', role: 'Kipps Step 3 · Safe Auto-Fix, Stage Change & Audit Pack', body: { algo_id: 'ALG-NIFTY-01', action: 'CALCULATE_FREEZE_SPLIT' } },
   { method: 'POST', path: '/api/escalate-desk', role: 'Kipps Step 4 · Live Agent Inbox Handoff', body: { algo_id: 'ALG-BANKN-02', priority: 'P0_CRITICAL' } },
-  { method: 'POST', path: '/api/approve-escalation', role: 'Ops Step 5 · 3-of-5 Shamir Risk Officer Sign-Off', body: { ticket_id: 'ESC-FG-20261223-001', mode: 'FULL_QUORUM' } },
+  { method: 'POST', path: '/api/approve-escalation', role: 'Ops Step 5 · 3-of-5 Shamir Risk Officer Sign-Off', body: { ticket_id: 'ESC-FG-20261224-001', mode: 'FULL_QUORUM' } },
+  { method: 'POST', path: '/api/contacts-sync', role: 'Kipps CRM · Create/Update Contact (Tags + Custom Fields)', body: { algo_id: 'ALG-NIFTY-01', stage: 'AUTO_RESOLVED', tags: ['AUTO_RESOLVED_WHATSAPP'] } },
+  { method: 'POST', path: '/api/followups', role: 'Kipps Follow-Ups · Event & Time-Based Triggers', body: { rule_id: 'FU-EVENT-AUDIT', algo_id: 'ALG-NIFTY-01' } },
+  { method: 'POST', path: '/api/voice-fallback', role: 'Bonus Voice · Kipps Voicebot Callback (No Reply / #131037)', body: { algo_id: 'ALG-BANKN-02', reason: 'NO_WHATSAPP_REPLY_120S' } },
   { method: 'POST', path: '/api/trigger-campaign', role: 'Kipps Campaign · Pre-Open & MWPL Broadcast', body: { template_id: 'PRE_OPEN_LOGOUT' } },
   { method: 'POST', path: '/api/policy-simulate', role: 'Sandbox · Custom Order 6-Rule Evaluator', body: { symbol: 'NIFTY26DEC24500CE', qty: 2400, ops: 11 } },
   { method: 'GET', path: '/api/audit-verify', role: 'Compliance · SHA-256 WAL & Merkle Verifier' },
@@ -384,6 +392,12 @@ window.refreshState = async function refreshState() {
     renderActiveAlgo();
     renderFleetTable();
     renderCampaignCards();
+    renderContactsCrm();
+    renderFollowUps();
+    renderVoiceCalls();
+
+    const crmBadge = document.getElementById('crmCountBadge');
+    if (crmBadge) crmBadge.textContent = String(currentState.desk_summary.crm_contacts || (currentState.contacts || []).length);
 
     const pendingEsc = currentState.desk_summary.pending_escalations;
     const badge = document.getElementById('escCountBadge');
@@ -701,6 +715,217 @@ window.downloadAuditPack = async function downloadAuditPack() {
   a.href = URL.createObjectURL(blob);
   a.download = `${lastAuditPack.pack_id || 'SEBI_ComplianceEvidencePack'}.json`;
   a.click();
+};
+
+// ==================== KIPPS CONTACTS CRM, STAGE PIPELINE, FOLLOW-UPS & VOICE FALLBACK ====================
+function getKippsTokenHeader() {
+  const token = document.getElementById('kippsTokenInput')?.value?.trim();
+  return token ? { 'X-Kipps-Token': token } : {};
+}
+
+window.filterCrmStage = function filterCrmStage(stage) {
+  activeStageFilter = activeStageFilter === stage ? 'ALL' : stage;
+  renderContactsCrm();
+};
+
+function renderContactsCrm() {
+  const pipelineEl = document.getElementById('crmStagePipeline');
+  const tableEl = document.getElementById('crmContactsTableBody');
+  if (!currentState?.contacts || !pipelineEl || !tableEl) return;
+
+  const contacts = currentState.contacts;
+  const stages = currentState.crm_stages || [
+    'INCIDENT_LOGGED',
+    'AI_TRIAGED',
+    'AUTO_RESOLVED',
+    'ESCALATED_P0_QUORUM',
+    'VOICE_CALLBACK_DISPATCHED',
+    'QUORUM_CLEARED',
+  ];
+
+  pipelineEl.innerHTML = stages.map((st) => {
+    const count = contacts.filter((c) => c.stage === st).length;
+    return `
+      <div class="stage-col-card ${activeStageFilter === st ? 'active' : ''}" onclick="filterCrmStage('${st}')">
+        <div class="stage-col-count">${count}</div>
+        <div class="stage-col-name" title="${st}">${st}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('crmTotalMeta').textContent =
+    `${contacts.length} Contacts${activeStageFilter !== 'ALL' ? ` · Filter: ${activeStageFilter}` : ''}`;
+
+  const visible = activeStageFilter === 'ALL' ? contacts : contacts.filter((c) => c.stage === activeStageFilter);
+  tableEl.innerHTML = visible.map((c) => {
+    const stageClass = c.stage === 'ESCALATED_P0_QUORUM'
+      ? 'violated'
+      : c.stage === 'VOICE_CALLBACK_DISPATCHED'
+        ? 'amber'
+        : c.stage === 'AUTO_RESOLVED' || c.stage === 'QUORUM_CLEARED'
+          ? 'ok'
+          : 'indigo';
+    return `
+      <tr class="clickable ${c.algo_id === activeAlgo ? 'selected-row' : ''}" onclick="selectAlgo('${c.algo_id}')">
+        <td><div style="color:var(--ink);font-weight:500;">${c.full_name}</div><div style="font-size:0.69rem;color:var(--muted);">${c.contact_id} · ${c.desk}</div></td>
+        <td class="mono" style="color:var(--ink);">${c.algo_id}</td>
+        <td class="mono">${c.phone}</td>
+        <td><span class="tag-chip ${stageClass}">${c.stage}</span></td>
+        <td><span class="tag-chip ${c.lead_status === 'Hot' ? 'violated' : c.lead_status === 'Warm' ? 'amber' : 'indigo'}">${c.lead_status}</span></td>
+        <td><div class="tag-list">${(c.tags || []).slice(0, 3).map((t) => `<span class="mini-tag ${t.includes('P0') || t.includes('ROGUE') ? 'hot' : t.includes('VOICE') ? 'voice' : t.includes('CLEARED') || t.includes('RESOLVED') ? 'ok' : ''}">${t}</span>`).join('')}</div></td>
+        <td class="mono" style="color:var(--muted);">${c.kipps_sync_mode === 'LIVE_KIPPS_API' ? 'LIVE' : 'MIRROR'}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const sel = contacts.find((c) => c.algo_id === activeAlgo) || contacts[0];
+  if (sel) {
+    document.getElementById('crmSelectedBadge').textContent = `${sel.algo_id} · ${sel.stage}`;
+    document.getElementById('crmSelectedMeta').innerHTML = `
+      <div class="info-row"><span class="info-k">Contact ID</span><span class="info-v">${sel.contact_id} (${sel.full_name})</span></div>
+      <div class="info-row"><span class="info-k">Bound Static IP</span><span class="info-v">${sel.custom_fields?.bound_static_ip || '—'}</span></div>
+      <div class="info-row"><span class="info-k">SEBI Verdict</span><span class="info-v">${sel.custom_fields?.sebi_verdict || '—'}</span></div>
+      <div class="info-row"><span class="info-k">Last Receipt</span><span class="info-v">${sel.custom_fields?.last_sha256_receipt || 'PENDING'}</span></div>
+      <div class="info-row"><span class="info-k">Voice Calls</span><span class="info-v">${sel.voice_fallback_calls || 0}</span></div>
+    `;
+    document.getElementById('crmStageHistory').innerHTML = (sel.stage_history || []).map((h) => `
+      <div class="stage-event">
+        <div style="display:flex;justify-content:space-between;gap:0.5rem;">
+          <strong class="mono" style="color:var(--ink);">${h.from_stage} → ${h.to_stage}</strong>
+          <span class="mono" style="color:var(--muted);">${String(h.at || '').slice(11, 19)}</span>
+        </div>
+        <div style="font-size:0.71rem;color:var(--muted);margin-top:2px;">Trigger: ${h.trigger} · Actor: ${h.actor}</div>
+      </div>
+    `).join('');
+  }
+}
+
+window.prefillSelectedContact = function prefillSelectedContact() {
+  const sel = (currentState?.contacts || []).find((c) => c.algo_id === activeAlgo);
+  if (!sel) return;
+  document.getElementById('crmAlgoId').value = sel.algo_id;
+  document.getElementById('crmName').value = sel.full_name;
+  document.getElementById('crmPhone').value = sel.phone;
+  document.getElementById('crmStage').value = sel.stage;
+  document.getElementById('crmSymbol').value = sel.custom_fields?.symbol || 'NIFTY26DEC24500CE';
+  document.getElementById('crmTags').value = (sel.tags || []).join(',');
+};
+
+window.submitContactSync = async function submitContactSync() {
+  const statusEl = document.getElementById('crmSyncStatus');
+  statusEl.textContent = 'Syncing contact to Kipps CRM…';
+  const payload = {
+    algo_id: document.getElementById('crmAlgoId').value.trim().toUpperCase(),
+    name: document.getElementById('crmName').value.trim(),
+    phone: document.getElementById('crmPhone').value.trim(),
+    stage: document.getElementById('crmStage').value,
+    symbol: document.getElementById('crmSymbol').value.trim().toUpperCase(),
+    tags: document.getElementById('crmTags').value.split(',').map((t) => t.trim()).filter(Boolean),
+  };
+  const data = await (await fetch('/api/contacts-sync', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getKippsTokenHeader() },
+    body: JSON.stringify(payload),
+  })).json();
+  statusEl.textContent =
+    `${data.operation}: ${data.contact?.full_name} (${data.contact?.algo_id}) → Stage ${data.contact?.stage} · Mode: ${data.kipps_upstream?.mode} · SHA-256: ${String(data.sha256_receipt || '').slice(0, 18)}…`;
+  await refreshState();
+  selectAlgo(data.contact?.algo_id || activeAlgo);
+};
+
+window.testKippsConnection = async function testKippsConnection() {
+  const statusEl = document.getElementById('crmSyncStatus');
+  const data = await (await fetch('/api/contacts-sync', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getKippsTokenHeader() },
+    body: JSON.stringify({ action: 'TEST_CONNECTION' }),
+  })).json();
+  const up = data.kipps_upstream;
+  statusEl.textContent = up?.sent
+    ? `LIVE KIPPS API (${up.upstream_url}) → HTTP ${up.status} ${up.ok ? 'CONNECTED' : 'CHECK TOKEN'}`
+    : `${up?.mode}: ${up?.note || 'No token entered — running zero-credit mirror.'}`;
+};
+
+function renderFollowUps() {
+  const grid = document.getElementById('followupRulesGrid');
+  const tbody = document.getElementById('followupLogsTableBody');
+  if (!grid || !tbody || !currentState) return;
+
+  grid.innerHTML = (currentState.followup_rules || []).map((r) => `
+    <div class="followup-card">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
+          <span class="tag-chip ${r.trigger_type.includes('VOICE') ? 'violated' : r.trigger_type === 'EVENT_BASED' ? 'ok' : 'indigo'}">${r.trigger_type}</span>
+          <span class="mono" style="color:var(--muted);">${r.id}</span>
+        </div>
+        <div style="font-weight:600;font-size:0.87rem;color:var(--ink);margin-bottom:0.2rem;">${r.name}</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.5rem;">${r.cadence} · ${r.channel}</div>
+        <div class="wa-preview-box">${r.message_preview}</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+        <span class="mini-tag">${r.target_tag}</span>
+        <button class="btn primary sm" onclick="triggerFollowUp('${r.id}')">Trigger Follow-Up</button>
+      </div>
+    </div>
+  `).join('');
+
+  const logs = currentState.followup_logs || [];
+  document.getElementById('followupLogCount').textContent = `${logs.length} Logs`;
+  tbody.innerHTML = logs.slice(0, 10).map((l) => `
+    <tr>
+      <td class="mono" style="color:var(--ink);">${l.run_id}</td>
+      <td class="mono">${l.algo_id}</td>
+      <td><span class="tag-chip indigo">${l.trigger_type}</span></td>
+      <td>${l.channel}</td>
+      <td><span class="tag-chip ok">${l.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+window.triggerFollowUp = async function triggerFollowUp(ruleId) {
+  if (ruleId === 'FU-VOICE-FALLBACK') {
+    await triggerVoiceFallback('FOLLOWUP_RULE_T120S');
+    return;
+  }
+  const res = await (await fetch('/api/followups', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getKippsTokenHeader() },
+    body: JSON.stringify({ rule_id: ruleId, algo_id: activeAlgo }),
+  })).json();
+  document.getElementById('followupTraceBox').textContent = JSON.stringify(res, null, 2);
+  refreshState();
+};
+
+function renderVoiceCalls() {
+  const container = document.getElementById('voiceTranscriptContainer');
+  const chip = document.getElementById('voiceStatusChip');
+  if (!container || !currentState) return;
+  const calls = currentState.voice_calls || [];
+  if (calls.length === 0) return;
+
+  const latest = calls[0];
+  chip.textContent = `${latest.status} · ${latest.algo_id}`;
+  chip.className = 'tag-chip ok';
+  container.innerHTML = (latest.transcript || []).map((t) => `
+    <div class="transcript-line ${String(t.speaker).includes('DTMF') ? 'trader' : ''}">
+      <div class="transcript-speaker">${t.speaker}</div>
+      ${t.line}
+    </div>
+  `).join('');
+}
+
+window.triggerVoiceFallback = async function triggerVoiceFallback(reason = 'NO_WHATSAPP_REPLY_120S') {
+  const targetAlgo = activeAlgo === 'ALG-OPT-12' ? 'ALG-BANKN-02' : activeAlgo;
+  const res = await (await fetch('/api/voice-fallback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getKippsTokenHeader() },
+    body: JSON.stringify({ algo_id: targetAlgo, reason }),
+  })).json();
+  const traceEl = document.getElementById('voiceTraceBox');
+  if (traceEl) traceEl.textContent = JSON.stringify(res, null, 2);
+  const fuTrace = document.getElementById('followupTraceBox');
+  if (fuTrace) fuTrace.textContent = JSON.stringify(res, null, 2);
+  await refreshState();
 };
 
 window.addEventListener('resize', () => { positionSegThumb(true); positionNavPill(true); });

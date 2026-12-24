@@ -48,13 +48,37 @@
             <span id="escCountBadge" class="nav-pill alert">1</span>
           </button>
 
-          <div class="nav-group-label">Kipps.AI WhatsApp</div>
+          <div class="nav-group-label">Kipps.AI WhatsApp &amp; CRM</div>
+          <button class="nav-item" data-view="contacts" onclick="switchView('contacts')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Contacts CRM
+            </span>
+            <span id="crmCountBadge" class="nav-pill live">8</span>
+          </button>
+
           <button class="nav-item" data-view="whatsapp" onclick="switchView('whatsapp')">
             <span class="nav-left">
               <svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
               WhatsApp Agent Sim
             </span>
             <span class="nav-pill live">Live</span>
+          </button>
+
+          <button class="nav-item" data-view="followups" onclick="switchView('followups')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Auto Follow-Ups
+            </span>
+            <span class="nav-pill neutral">4 Rules</span>
+          </button>
+
+          <button class="nav-item" data-view="voice" onclick="switchView('voice')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Voice Fallback
+            </span>
+            <span class="nav-pill neutral">Bonus</span>
           </button>
 
           <button class="nav-item" data-view="campaigns" onclick="switchView('campaigns')">
@@ -78,14 +102,14 @@
               <svg class="ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
               API &amp; Kipps Spec
             </span>
-            <span class="nav-pill neutral">9 APIs</span>
+            <span class="nav-pill neutral">12 APIs</span>
           </button>
         </nav>
       </div>
 
       <div class="sidebar-footer">
         <div style="color:var(--ink);font-weight:560;">SEBI 2025/0000013</div>
-        <div>v2.4 · 12-Stage Singularity</div>
+        <div>v2.5 · CRM + Voice Fallback</div>
         <a class="sidebar-link" href="https://github.com/ashum9/fingate-kipps" target="_blank" rel="noreferrer">
           Source &amp; OpenAPI
           <svg class="ico" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
@@ -118,7 +142,10 @@
       <div class="content">
         <div class="mobile-nav">
           <button class="btn sm" onclick="switchView('dashboard')">Desk</button>
+          <button class="btn sm" onclick="switchView('contacts')">CRM</button>
           <button class="btn sm" onclick="switchView('whatsapp')">WhatsApp</button>
+          <button class="btn sm" onclick="switchView('followups')">Follow-Ups</button>
+          <button class="btn sm" onclick="switchView('voice')">Voice</button>
           <button class="btn sm" onclick="switchView('sandbox')">Sandbox</button>
           <button class="btn sm" onclick="switchView('escalations')">Quorum</button>
           <button class="btn sm" onclick="switchView('campaigns')">Campaigns</button>
@@ -142,7 +169,8 @@
                 <svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                 Simulate P0 Escalation
               </button>
-              <button class="btn" onclick="switchView('sandbox')">Open Policy Sandbox</button>
+              <button class="btn" onclick="switchView('contacts')">Contacts CRM</button>
+              <button class="btn" onclick="switchView('voice')">Voice Fallback</button>
             </div>
           </div>
 
@@ -556,6 +584,174 @@ Click any preset flow OR type your own WhatsApp message below (mention any Algo-
           </div>
         </section>
 
+        <!-- ==================== VIEW: KIPPS CONTACTS CRM & STAGE PIPELINE ==================== -->
+        <section id="view-contacts" class="view-panel">
+          <div class="control-strip">
+            <div class="strip-meta">
+              <div class="strip-title">Kipps Contacts CRM · Live Tags, Custom Fields &amp; Stage Pipeline</div>
+              <div class="strip-sub">Mirrors <code class="mono" style="color:var(--ink);">POST https://backend.kipps.ai/api/v1/contacts/contacts/</code>. Leave token blank for zero-credit mirror mode, or paste your Kipps API token to sync live.</div>
+            </div>
+            <div class="strip-actions">
+              <input id="kippsTokenInput" type="password" class="input" style="width:220px;" placeholder="Optional Kipps Bearer Token" autocomplete="off" />
+              <button class="btn" onclick="testKippsConnection()">Test Kipps Auth</button>
+            </div>
+          </div>
+
+          <div class="stage-pipeline" id="crmStagePipeline"></div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-head-title">
+                  <span class="badge-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></span>
+                  Create or Update Kipps Contact
+                </div>
+                <span class="tag-chip indigo">POST /api/contacts-sync</span>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="crmAlgoId">Algo-ID (Existing updates; new creates)</label>
+                  <input id="crmAlgoId" class="input" type="text" value="ALG-NEW-21" />
+                </div>
+                <div class="field">
+                  <label for="crmName">Trader Full Name</label>
+                  <input id="crmName" class="input" type="text" value="Arjun Verma" style="font-family:var(--font);" />
+                </div>
+                <div class="field">
+                  <label for="crmPhone">WhatsApp Phone (+91...)</label>
+                  <input id="crmPhone" class="input" type="text" value="+919820998877" />
+                </div>
+                <div class="field">
+                  <label for="crmStage">CRM Pipeline Stage</label>
+                  <select id="crmStage" class="select">
+                    <option value="INCIDENT_LOGGED">INCIDENT_LOGGED</option>
+                    <option value="AI_TRIAGED">AI_TRIAGED</option>
+                    <option value="AUTO_RESOLVED">AUTO_RESOLVED</option>
+                    <option value="ESCALATED_P0_QUORUM">ESCALATED_P0_QUORUM</option>
+                    <option value="VOICE_CALLBACK_DISPATCHED">VOICE_CALLBACK_DISPATCHED</option>
+                    <option value="QUORUM_CLEARED">QUORUM_CLEARED</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="crmSymbol">Primary F&amp;O Symbol</label>
+                  <input id="crmSymbol" class="input" type="text" value="NIFTY26DEC24500CE" />
+                </div>
+                <div class="field">
+                  <label for="crmTags">Tags (comma-separated)</label>
+                  <input id="crmTags" class="input" type="text" value="NSE_ALGO_TRADER,VIP_DESK" />
+                </div>
+              </div>
+              <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.95rem;">
+                <button class="btn primary" onclick="submitContactSync()">Save Contact to Kipps CRM</button>
+                <button class="btn sm" onclick="prefillSelectedContact()">Load Active Algo Contact</button>
+              </div>
+              <div id="crmSyncStatus" class="reject-note" style="margin-top:0.75rem;">Ready to create or update contacts with tags, custom fields, and stage history.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-head-title">Selected Contact Stage History &amp; Custom Fields</div>
+                <span id="crmSelectedBadge" class="tag-chip ok">ALG-NIFTY-01</span>
+              </div>
+              <div id="crmSelectedMeta" style="margin-bottom:0.75rem;"></div>
+              <div id="crmStageHistory" class="stage-timeline"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-title">All Synced Trader Contacts (Tags, Custom Fields &amp; Stages)</div>
+              <span class="subtle-meta" id="crmTotalMeta">8 Contacts</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Contact</th><th>Algo-ID</th><th>Phone</th><th>Stage</th><th>Lead</th><th>Tags</th><th>Sync</th></tr>
+                </thead>
+                <tbody id="crmContactsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: AUTOMATED FOLLOW-UPS ==================== -->
+        <section id="view-followups" class="view-panel">
+          <div class="control-strip">
+            <div class="strip-meta">
+              <div class="strip-title">Automated Time- &amp; Event-Based Follow-Up Engine</div>
+              <div class="strip-sub">Satisfies Kipps Hackathon requirement for 2+ automated follow-ups (4 active rules: T+0s Audit Check, T+15m P0 SLA, 08:55 IST Pre-Open, T+120s Voice Fallback).</div>
+            </div>
+            <button class="btn primary" onclick="triggerFollowUp('FU-EVENT-AUDIT')">Run Event Follow-Up #1</button>
+          </div>
+
+          <div id="followupRulesGrid" class="followup-grid"></div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-head-title">Recent Follow-Up Dispatches</div>
+                <span id="followupLogCount" class="tag-chip indigo">0 Logs</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Run ID</th><th>Algo</th><th>Trigger</th><th>Channel</th><th>Status</th></tr></thead>
+                  <tbody id="followupLogsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-head-title">Latest Follow-Up Kipps Sync Payload</div>
+                <span class="tag-chip ok">send-template</span>
+              </div>
+              <pre id="followupTraceBox" class="trace-box" style="height:290px;">// Trigger any follow-up rule above to inspect live POST /api/followups response + Kipps `send-template` &amp; `/campaign/leads/` mirror payload.</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: BONUS VOICE AGENT FALLBACK ==================== -->
+        <section id="view-voice" class="view-panel">
+          <div class="notice-bar">
+            <strong>Meta #131037 Display Name Approval Mitigation (per Tech Kipps.AI email):</strong>
+            If Meta hasn&apos;t approved a WhatsApp sender display name yet (Error <code>#131037</code>) <em>OR</em> if a halted P0 trader does not reply on WhatsApp within 120 seconds, FinGate automatically switches to an outbound <strong>Kipps Voicebot Agent</strong> call and logs it into Kipps Contacts via <code>POST /api/v1/contacts/contacts/from-call/</code>.
+          </div>
+
+          <div class="control-strip">
+            <div class="strip-meta">
+              <div class="strip-title">Bonus: Outbound Kipps Voice Agent Fallback</div>
+              <div class="strip-sub">Places a bilingual en-IN / hi-IN voice verification call, adds tag <code class="mono">VOICE_FALLBACK_TRIGGERED</code>, and moves contact stage to <code class="mono">VOICE_CALLBACK_DISPATCHED</code>.</div>
+            </div>
+            <div class="strip-actions">
+              <button class="btn danger" onclick="triggerVoiceFallback('NO_WHATSAPP_REPLY_120S')">Trigger No-Reply Voice Call</button>
+              <button class="btn primary" onclick="triggerVoiceFallback('META_131037_DISPLAY_NAME_PENDING')">Mitigate Meta #131037 via Voice</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-head-title">Live Voice Callback Transcript &amp; DTMF Verification</div>
+                <span id="voiceStatusChip" class="tag-chip indigo">Armed (T+120s)</span>
+              </div>
+              <div id="voiceTranscriptContainer" class="transcript-box">
+                <div class="transcript-line">
+                  <div class="transcript-speaker">Kipps Voice Agent · Standby</div>
+                  Click either button above to place a simulated Kipps Voicebot fallback call for the active Algo-ID and watch the Contact CRM stage transition to <code>VOICE_CALLBACK_DISPATCHED</code>.
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-head-title">Kipps <code>/contacts/from-call/</code> Sync Receipt</div>
+                <span class="tag-chip ok">POST /api/voice-fallback</span>
+              </div>
+              <pre id="voiceTraceBox" class="trace-box" style="height:310px;">// Trigger a Voice Fallback call to inspect the Kipps `from-call` payload, Contact stage update, and SHA-256 WAL entry.</pre>
+            </div>
+          </div>
+        </section>
+
         <!-- ==================== VIEW 7: ENTERPRISE API & KIPPS SPEC ==================== -->
         <section id="view-integrations" class="view-panel">
           <div class="card">
@@ -589,7 +785,7 @@ Click any preset flow OR type your own WhatsApp message below (mention any Algo-
 
           <div class="card">
             <div class="card-head">
-              <div class="card-head-title">Live Production Endpoints (9 Serverless APIs)</div>
+              <div class="card-head-title">Live Production Endpoints (12 Serverless APIs)</div>
               <a class="btn sm" href="https://github.com/ashum9/fingate-kipps/tree/main/kipps-config" target="_blank" rel="noreferrer">OpenAPI 3.1 &amp; n8n Specs</a>
             </div>
             <div class="table-wrap">

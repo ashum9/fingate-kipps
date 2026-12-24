@@ -139,7 +139,19 @@ sequenceDiagram
 
 ---
 
-## 9 Live Enterprise API Endpoints (`https://fingate-kipps.vercel.app`)
+## Hackathon Rubric Coverage ("Every submission must show")
+
+| Requirement | FinGate × Kipps.AI Implementation | Live API |
+| --- | --- | --- |
+| **1. Contact created / updated in Kipps (tags + custom fields)** | Syncs trader contacts with tags (`NSE_ALGO_TRADER`, `SEBI_10_OPS_BREACH`, `P0_KILL_SWITCH_HALTED`, `VOICE_FALLBACK_TRIGGERED`) & custom fields (`algo_id`, `bound_static_ip`, `gross_exposure_inr`, `sebi_verdict`, `last_sha256_receipt`). Mirrors official `POST https://backend.kipps.ai/api/v1/contacts/contacts/` (supports real Bearer token via `X-Kipps-Token` or `KIPPS_API_TOKEN` env var). | `POST /api/contacts-sync` |
+| **2. At least 1 AI Action** | 4-step deterministic SEBI WhatsApp pipeline (`lookup_algo_incident` → `evaluate_sebi_policy` → `execute_fingate_action` / `escalate_to_risk_desk`). | `POST /api/lookup-incident`, `/api/evaluate-policy`, `/api/execute-action`, `/api/escalate-desk` |
+| **3. Contact Stage Change** | Live 6-stage CRM pipeline with full audit timeline: `INCIDENT_LOGGED` → `AI_TRIAGED` → `AUTO_RESOLVED` / `ESCALATED_P0_QUORUM` → `VOICE_CALLBACK_DISPATCHED` → `QUORUM_CLEARED`. | Automatic across all actions + `POST /api/contacts-sync` |
+| **4. At least 2 Automated Follow-Ups (time- or event-based)** | **4 rules:** (1) *Event T+0s* SHA-256 Receipt & Slice Check; (2) *Time T+15m* Unresolved P0 Quorum SLA Nudge; (3) *Time 08:55 IST* Daily SEBI Pre-Open Mandatory Logout; (4) *Event/Time T+120s* Voice Callback. Mirrors `/integrations/whatsapp-agent/send-template/` & `/campaign/leads/`. | `POST /api/followups` + `POST /api/trigger-campaign` |
+| **5. BONUS: Voice Fallback** | Automatically places an outbound **Kipps Voicebot Agent** callback when a P0 trader does not reply on WhatsApp within 120s **or** when Meta WhatsApp blocks delivery (`#131037` Display Name Approval pending). Mirrors `POST https://backend.kipps.ai/api/v1/contacts/contacts/from-call/`. | `POST /api/voice-fallback` |
+
+---
+
+## 12 Live Enterprise API Endpoints (`https://fingate-kipps.vercel.app`)
 
 | Method | Endpoint | Role |
 | --- | --- | --- |
@@ -148,6 +160,9 @@ sequenceDiagram
 | `POST` | `/api/execute-action` | **Kipps API Function 3** — Safe automated fixes (`CALCULATE_FREEZE_SPLIT`, `RESET_OPS_WINDOW`, `TRIP_ALGO_KILL_SWITCH`, `EXPORT_SEBI_AUDIT_PACK`) |
 | `POST` | `/api/escalate-desk` | **Kipps API Function 4** — Zero-repetition P0/P1 compliance packet for Kipps Live Agent Inbox |
 | `POST` | `/api/approve-escalation` | **Ops Step 5** — 3-of-5 Shamir Risk Officer quorum signing (single share or instant 3/5 completion) |
+| `POST` | `/api/contacts-sync` | **Kipps Contacts CRM** — Create/update contacts, tags, custom fields & stage changes (mirrors `/api/v1/contacts/contacts/`) |
+| `POST` | `/api/followups` | **Automated Follow-Ups** — Event-based & time-based WhatsApp follow-ups (mirrors `/integrations/whatsapp-agent/send-template/`) |
+| `POST` | `/api/voice-fallback` | **Bonus Voice Fallback** — Outbound Kipps Voicebot call for no-reply P0 traders & Meta `#131037` mitigation (mirrors `/contacts/from-call/`) |
 | `POST` | `/api/trigger-campaign` | **Kipps Campaign Trigger** — Dispatches `PRE_OPEN_LOGOUT`, `MWPL_BAN_BROADCAST`, or `POST_INCIDENT_RECAPTURE` |
 | `POST` | `/api/policy-simulate` | **Live Sandbox** — Evaluates arbitrary order inputs against all 6 deterministic SEBI guardrails |
 | `GET` | `/api/audit-verify` | **Cryptographic Audit** — Walks the entire SHA-256 WAL hash chain and verifies `broken_links === 0` |

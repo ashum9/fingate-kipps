@@ -1,6 +1,6 @@
 {
   "name": "fingate-kipps-enterprise",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "FinGate x Kipps.AI — Enterprise SEBI Circular 2025/0000013 Deterministic Pre-Trade Risk Firewall & WhatsApp Escalation Platform",
   "type": "module",
   "scripts": {

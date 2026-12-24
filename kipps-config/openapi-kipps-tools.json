@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "FinGate × Kipps.AI Enterprise SEBI WhatsApp Risk API",
-    "version": "2.4.0",
-    "description": "Deterministic SEBI Circular SEBI/HO/MIRSD/MIRSD-PoD/P/CIR/2025/0000013 pre-trade risk, WhatsApp auto-resolution, 3-of-5 Shamir Risk Officer escalation, and SHA-256 Merkle audit APIs."
+    "title": "FinGate × Kipps.AI Enterprise SEBI WhatsApp Risk & CRM API",
+    "version": "2.5.0",
+    "description": "Deterministic SEBI Circular SEBI/HO/MIRSD/MIRSD-PoD/P/CIR/2025/0000013 pre-trade risk, Kipps Contacts CRM sync, stage changes, automated follow-ups, bonus Voice Agent fallback, and SHA-256 Merkle audit APIs."
   },
   "servers": [
     { "url": "https://fingate-kipps.vercel.app", "description": "Production Edge Deployment" }
@@ -103,6 +103,27 @@
         "operationId": "approve_risk_quorum",
         "summary": "Step 5: Sign 3-of-5 Shamir Risk Officer approval and re-arm Kill Switch",
         "responses": { "200": { "description": "Updated quorum state and SHA-256 disarm digest" } }
+      }
+    },
+    "/api/contacts-sync": {
+      "post": {
+        "operationId": "sync_kipps_contact",
+        "summary": "Kipps CRM: Create or update contact with tags, custom fields, and stage transitions (mirrors /api/v1/contacts/contacts/)",
+        "responses": { "200": { "description": "Synced contact record and Kipps upstream mirror/live status" } }
+      }
+    },
+    "/api/followups": {
+      "post": {
+        "operationId": "trigger_automated_followup",
+        "summary": "Execute time- or event-based WhatsApp follow-up rule (mirrors /integrations/whatsapp-agent/send-template/)",
+        "responses": { "200": { "description": "Follow-up dispatch receipt and Kipps lead sync" } }
+      }
+    },
+    "/api/voice-fallback": {
+      "post": {
+        "operationId": "trigger_voice_fallback",
+        "summary": "Bonus: Trigger outbound Kipps Voicebot fallback call on no WhatsApp reply or Meta #131037 block (mirrors /api/v1/contacts/contacts/from-call/)",
+        "responses": { "200": { "description": "Voice call transcript, contact stage transition, and WAL receipt" } }
       }
     },
     "/api/trigger-campaign": {
