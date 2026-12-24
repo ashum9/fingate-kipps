@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    { "source": "/api/health", "destination": "/api/ops?op=health" },
+    { "source": "/api/audit-verify", "destination": "/api/ops?op=audit-verify" },
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
@@ -9,7 +11,7 @@
       "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "*" },
         { "key": "Access-Control-Allow-Methods", "value": "GET,POST,OPTIONS" },
-        { "key": "Access-Control-Allow-Headers", "value": "Content-Type,Authorization,X-Kipps-Signature" }
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type,Authorization,X-Kipps-Signature,X-Kipps-Token" }
       ]
     }
   ]
